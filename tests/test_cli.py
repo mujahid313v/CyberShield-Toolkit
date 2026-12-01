@@ -80,3 +80,14 @@ def test_integrity_cli(tmp_path: Path):
     assert res_m.exit_code == 1
     assert "WARNING" in res_m.output
     assert "[Error]" not in res_m.output
+
+
+def test_phishing_cli():
+    result = runner.invoke(app, ["phishing", "https://www.example.com"])
+    assert result.exit_code == 0
+    assert "Risk Score:" in result.output
+    assert "Risk Level: Low" in result.output
+
+    result_high = runner.invoke(app, ["phishing", "http://192.168.1.1/login@evil.com"])
+    assert result_high.exit_code == 1
+    assert "Risk Level: High" in result_high.output

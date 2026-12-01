@@ -9,6 +9,7 @@ from cybershield import __version__
 from cybershield.caesar import caesar_brute_force, caesar_decrypt, caesar_encrypt
 from cybershield.file_integrity import save_baseline, verify_baseline
 from cybershield.password_checker import check_password_strength
+from cybershield.phishing_detector import analyze_url
 
 app = typer.Typer(
     name="cybershield",
@@ -152,8 +153,19 @@ def integrity(
 def phishing(
     url: Annotated[str, typer.Argument(help="URL to analyse.")],
 ) -> None:
-    """Detect phishing indicators in a URL."""
-    typer.echo(f"[phishing-detector] Analysing: {url}")
+    """Detect phishing indicators in a URL (Rule-based analysis)."""
+    typer.echo("[Notice] Phishing detector performs offline heuristic analysis only.")
+    res = analyze_url(url)
+    typer.echo("\n[Phishing Analysis Results]")
+    typer.echo(f"  URL:       {url}")
+    typer.echo(f"  Risk Score: {res['score']}/100")
+    typer.echo(f"  Risk Level: {res['risk']}")
+    typer.echo("  Reasons:")
+    for reason in res["reasons"]:
+        typer.echo(f"    - {reason}")
+
+    if res["risk"] == "High":
+        raise typer.Exit(code=1)
 
 
 @app.command()
