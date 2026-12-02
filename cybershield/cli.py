@@ -8,6 +8,7 @@ import typer
 from cybershield import __version__
 from cybershield.caesar import caesar_brute_force, caesar_decrypt, caesar_encrypt
 from cybershield.file_integrity import save_baseline, verify_baseline
+from cybershield.ip_lookup import lookup_ip
 from cybershield.password_checker import check_password_strength
 from cybershield.phishing_detector import analyze_url
 
@@ -172,8 +173,20 @@ def phishing(
 def iplookup(
     ip: Annotated[str, typer.Argument(help="IP address to look up.")],
 ) -> None:
-    """Look up geolocation info for an IP address."""
-    typer.echo(f"[ip-lookup] Looking up: {ip}")
+    """Look up geolocation and network info for an IP address."""
+    typer.echo(f"[ip-lookup] Querying info for {ip}...")
+    try:
+        res = lookup_ip(ip)
+        typer.echo("\n[IP Geolocation & Network Info]")
+        typer.echo(f"  IP:       {res['ip']}")
+        typer.echo(f"  Country:  {res['country']}")
+        typer.echo(f"  City:     {res['city']}")
+        typer.echo(f"  ISP/ASN:  {res['isp']}")
+        typer.echo(f"  Org:      {res['org']}")
+        typer.echo(f"  Timezone: {res['timezone']}")
+    except (ValueError, TimeoutError, ConnectionError, RuntimeError) as e:
+        typer.echo(f"[Error] {e}", err=True)
+        raise typer.Exit(code=1)
 
 
 @auth_app.command("register")
