@@ -8,6 +8,11 @@ import requests
 from cybershield.ip_lookup import lookup_ip
 
 
+def test_empty_ip():
+    with pytest.raises(ValueError, match="cannot be empty"):
+        lookup_ip("")
+
+
 def test_invalid_ip_format():
     with pytest.raises(ValueError, match="Invalid IP address format"):
         lookup_ip("not-an-ip")
@@ -26,6 +31,16 @@ def test_loopback_ip_rejected():
 def test_reserved_ip_rejected():
     with pytest.raises(ValueError, match="reserved network address"):
         lookup_ip("240.0.0.1")
+
+
+def test_multicast_ip_rejected():
+    with pytest.raises(ValueError, match="multicast address"):
+        lookup_ip("224.0.0.1")
+
+
+def test_unspecified_ip_rejected():
+    with pytest.raises(ValueError, match="unspecified address"):
+        lookup_ip("0.0.0.0")
 
 
 @patch("cybershield.ip_lookup.requests.get")
@@ -65,10 +80,34 @@ def test_connection_error_handling(mock_get):
 
 
 @patch("cybershield.ip_lookup.requests.get")
+def test_request_exception_handling(mock_get):
+    mock_get.side_effect = requests.exceptions.RequestException("General error")
+    with pytest.raises(RuntimeError, match="Network error during IP lookup"):
+        lookup_ip("8.8.8.8")
+
+
+@patch("cybershield.ip_lookup.requests.get")
 def test_rate_limit_429(mock_get):
     mock_response = mock_get.return_value
     mock_response.status_code = 429
     with pytest.raises(RuntimeError, match="rate limit exceeded"):
+        lookup_ip("8.8.8.8")
+
+
+@patch("cybershield.ip_lookup.requests.get")
+def test_non_200_response(mock_get):
+    mock_response = mock_get.return_value
+    mock_response.status_code = 500
+    with pytest.raises(RuntimeError, match="non-success status code: 500"):
+        lookup_ip("8.8.8.8")
+
+
+@patch("cybershield.ip_lookup.requests.get")
+def test_malformed_json_response(mock_get):
+    mock_response = mock_get.return_value
+    mock_response.status_code = 200
+    mock_response.json.side_effect = ValueError("Invalid JSON")
+    with pytest.raises(ValueError, match="Failed to parse JSON response"):
         lookup_ip("8.8.8.8")
 
 
