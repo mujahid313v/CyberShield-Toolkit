@@ -1,6 +1,7 @@
 """Tests for CLI skeleton."""
 
 from pathlib import Path
+from unittest.mock import patch
 
 from typer.testing import CliRunner
 
@@ -91,3 +92,22 @@ def test_phishing_cli():
     result_high = runner.invoke(app, ["phishing", "http://192.168.1.1/login@evil.com"])
     assert result_high.exit_code == 1
     assert "Risk Level: High" in result_high.output
+
+
+@patch("cybershield.ip_lookup.requests.get")
+def test_iplookup_cli(mock_get):
+    mock_response = mock_get.return_value
+    mock_response.status_code = 200
+    mock_response.json.return_value = {
+        "ip": "8.8.8.8",
+        "country_name": "United States",
+        "city": "Mountain View",
+        "asn": "AS15169 Google LLC",
+        "org": "Google LLC",
+        "timezone": "America/Los_Angeles",
+    }
+
+    result = runner.invoke(app, ["iplookup", "8.8.8.8"])
+    assert result.exit_code == 0
+    assert "Country:  United States" in result.output
+    assert "City:     Mountain View" in result.output
