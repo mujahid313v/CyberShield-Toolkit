@@ -2,10 +2,16 @@
 
 import runpy
 
+import pytest
 
-def test_main_module():
-    try:
+from cybershield import __version__
+
+
+def test_main_module(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["cybershield", "--version"])
+    with pytest.raises(SystemExit) as exc_info:
         runpy.run_module("cybershield.__main__", run_name="__main__")
-    except SystemExit as e:
-        # Typer / Click exits with code 2 when no args are provided (no_args_is_help=True)
-        assert e.code in (0, 2, None)
+
+    assert exc_info.value.code == 0
+    captured = capsys.readouterr()
+    assert f"CyberShield-Toolkit v{__version__}" in captured.out
