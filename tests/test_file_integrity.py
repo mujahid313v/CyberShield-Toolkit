@@ -1,6 +1,7 @@
 """Tests for file integrity checker module."""
 
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -101,6 +102,7 @@ def test_exclusions_and_baseline_omission(tmp_path: Path):
     f = d / "code.py"
     f.write_text("print('hello')", encoding="utf-8")
 
+    # Baseline file inside project directory
     baseline_json = d / "baseline.json"
     data = save_baseline(d, baseline_json)
 
@@ -108,3 +110,43 @@ def test_exclusions_and_baseline_omission(tmp_path: Path):
     assert "baseline.json" not in data
     assert ".git/config" not in data
     assert "code.py" in data
+
+
+def test_symlink_outside(tmp_path: Path):
+    d = tmp_path / "project"
+    d.mkdir()
+    outside = tmp_path / "outside.txt"
+    outside.write_text("outside", encoding="utf-8")
+
+    symlink = d / "link.txt"
+    try:
+        symlink.symlink_to(outside)
+    except OSError:
+        pytest.skip("Symlinks not supported on this platform/user permissions")
+
+    res = scan_path(d)
+    assert "link.txt" not in res
+
+
+@patch(
+    "cybershield.file_integrity.hash_file",
+    side_effect=PermissionError("Permission denied"),
+)
+def test_scan_permission_error_file(mock_hash, tmp_path: Path):
+    f = tmp_path / "secret.txt"
+    f.write_text("secret", encoding="utf-8")
+    res = scan_path(f)
+    assert res == {}
+
+
+@patch(
+    "cybershield.file_integrity.hash_file",
+    side_effect=PermissionError("Permission denied"),
+)
+def test_scan_permission_error_dir(mock_hash, tmp_path: Path):
+    d = tmp_path / "project"
+    d.mkdir()
+    f = d / "a.txt"
+    f.write_text("a", encoding="utf-8")
+    res = scan_path(d)
+    assert res == {}

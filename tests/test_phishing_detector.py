@@ -1,5 +1,7 @@
 """Tests for phishing URL detector module."""
 
+from unittest.mock import patch
+
 from cybershield.phishing_detector import analyze_url
 
 
@@ -15,6 +17,16 @@ def test_safe_url():
     assert res["score"] == 0
     assert res["risk"] == "Low"
     assert "No obvious phishing indicators" in res["reasons"][0]
+
+
+def test_url_without_scheme():
+    res = analyze_url("example.com/path")
+    assert res["score"] == 0  # defaults to https://
+
+
+def test_url_with_port():
+    res = analyze_url("https://example.com:8080/path")
+    assert res["score"] == 0
 
 
 def test_missing_https():
@@ -58,3 +70,21 @@ def test_excessive_subdomains():
     res = analyze_url("https://a.b.c.d.example.com")
     assert res["score"] >= 15
     assert any("subdomains" in r for r in res["reasons"])
+
+
+@patch("cybershield.phishing_detector.urlparse", side_effect=Exception("Parse error"))
+def test_urlparse_exception(mock_parse):
+    res = analyze_url("https://example.com")
+    assert res["score"] == 100
+    assert res["risk"] == "High"
+    assert "Malformed URL" in res["reasons"][0]
+
+
+@patch(
+    "cybershield.phishing_detector.tldextract.extract",
+    side_effect=Exception("Extract error"),
+)
+def test_tldextract_exception_fallback(mock_extract):
+    res = analyze_url("https://login.example.xyz")
+    assert res["score"] >= 20
+    assert any("top-level domain" in r for r in res["reasons"])
