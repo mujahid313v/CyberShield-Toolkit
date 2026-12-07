@@ -6,6 +6,7 @@ from typing import Annotated
 import typer
 
 from cybershield import __version__
+from cybershield.auth.login import login_user, register_user
 from cybershield.caesar import caesar_brute_force, caesar_decrypt, caesar_encrypt
 from cybershield.file_integrity import save_baseline, verify_baseline
 from cybershield.ip_lookup import lookup_ip
@@ -193,16 +194,28 @@ def iplookup(
 def auth_register(
     username: Annotated[str, typer.Argument(help="Username to register.")],
 ) -> None:
-    """Register a new user account."""
-    typer.echo(f"[auth] Registering: {username}")
+    """Register a new user account securely."""
+    password = typer.prompt("Enter password", hide_input=True, confirmation_prompt=True)
+    try:
+        register_user(username, password)
+        typer.echo(f"\n[Success] User '{username}' registered successfully.")
+    except ValueError as e:
+        typer.echo(f"[Error] {e}", err=True)
+        raise typer.Exit(code=1)
 
 
 @auth_app.command("login")
 def auth_login(
     username: Annotated[str, typer.Argument(help="Username to log in.")],
 ) -> None:
-    """Log in to an existing account."""
-    typer.echo(f"[auth] Logging in: {username}")
+    """Log in to an existing account securely."""
+    password = typer.prompt("Enter password", hide_input=True)
+    try:
+        login_user(username, password)
+        typer.echo(f"\n[Success] Welcome back, {username}!")
+    except ValueError as e:
+        typer.echo(f"[Error] {e}", err=True)
+        raise typer.Exit(code=1)
 
 
 @auth_app.command("otp-setup")
