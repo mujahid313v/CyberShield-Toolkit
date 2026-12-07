@@ -2,9 +2,16 @@
 
 from pathlib import Path
 
+import pyotp
 import pytest
 
-from cybershield.auth.login import login_user, register_user, validate_username
+from cybershield.auth.login import (
+    login_user,
+    register_user,
+    setup_totp,
+    validate_username,
+)
+from cybershield.auth.otp import generate_totp_secret
 
 
 def test_validate_username():
@@ -53,7 +60,7 @@ def test_login_success(tmp_path: Path):
     db_file = tmp_path / "test_users.db"
     register_user("testuser", "StrongP@ssw0rd123!", db_path=db_file)
     res = login_user("testuser", "StrongP@ssw0rd123!", db_path=db_file)
-    assert res is True
+    assert res["status"] == "SUCCESS"
 
 
 def test_login_wrong_password(tmp_path: Path):
@@ -87,3 +94,34 @@ def test_account_lockout(tmp_path: Path):
     # 6th attempt should trigger lockout message
     with pytest.raises(ValueError, match="Account is temporarily locked"):
         login_user("testuser", "StrongP@ssw0rd123!", db_path=db_file)
+
+
+def test_totp_setup_and_login(tmp_path: Path):
+    db_file = tmp_path / "test_users.db"
+    register_user("totpuser", "StrongP@ssw0rd123!", db_path=db_file)
+
+    secret = generate_totp_secret()
+    # Setup TOTP with wrong password should fail
+    with pytest.raises(ValueError, match="Incorrect password"):
+        setup_totp("totpuser", "WrongPassword1!", secret, db_path=db_file)
+
+    # Setup TOTP with correct password should succeed
+    assert setup_totp("totpuser", "StrongP@ssw0rd123!", secret, db_path=db_file) is True
+
+    # Login without TOTP code should request 2FA
+    res1 = login_user("totpuser", "StrongP@ssw0rd123!", db_path=db_file)
+    assert res1["status"] == "2FA_REQUIRED"
+
+    # Login with wrong TOTP code should fail
+    with pytest.raises(ValueError, match="Invalid 2FA verification code"):
+        login_user(
+            "totpuser", "StrongP@ssw0rd123!", totp_code="000000", db_path=db_file
+        )
+
+    # Login with correct TOTP code should succeed
+    totp = pyotp.TOTP(secret)
+    valid_code = totp.now()
+    res2 = login_user(
+        "totpuser", "StrongP@ssw0rd123!", totp_code=valid_code, db_path=db_file
+    )
+    assert res2["status"] == "SUCCESS"
