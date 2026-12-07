@@ -111,3 +111,24 @@ def test_iplookup_cli(mock_get):
     assert result.exit_code == 0
     assert "Country:  United States" in result.output
     assert "City:     Mountain View" in result.output
+
+
+def test_auth_cli(tmp_path, monkeypatch):
+    db_file = tmp_path / "cli_users.db"
+    monkeypatch.setenv("CYBERSHIELD_DB_PATH", str(db_file))
+
+    # Register user (input password twice for confirmation)
+    reg_res = runner.invoke(
+        app,
+        ["auth", "register", "cliuser"],
+        input="StrongP@ssw0rd123!\nStrongP@ssw0rd123!\n",
+    )
+    assert reg_res.exit_code == 0
+    assert "registered successfully" in reg_res.output
+
+    # Login user
+    login_res = runner.invoke(
+        app, ["auth", "login", "cliuser"], input="StrongP@ssw0rd123!\n"
+    )
+    assert login_res.exit_code == 0
+    assert "Welcome back" in login_res.output
