@@ -132,3 +132,68 @@ def test_auth_cli(tmp_path, monkeypatch):
     )
     assert login_res.exit_code == 0
     assert "Welcome back" in login_res.output
+
+
+def test_auth_otp_setup_cli(tmp_path, monkeypatch):
+    """Test auth otp-setup command via CLI."""
+    db_file = tmp_path / "cli_otp_users.db"
+    monkeypatch.setenv("CYBERSHIELD_DB_PATH", str(db_file))
+
+    # Register user first
+    reg_res = runner.invoke(
+        app,
+        ["auth", "register", "otpuser"],
+        input="StrongP@ssw0rd123!\nStrongP@ssw0rd123!\n",
+    )
+    assert reg_res.exit_code == 0
+
+    # Setup OTP with wrong password should fail
+    otp_fail_res = runner.invoke(
+        app, ["auth", "otp-setup", "otpuser"], input="WrongPassword!\n"
+    )
+    assert otp_fail_res.exit_code == 1
+    assert "Error" in otp_fail_res.output
+
+    # Setup OTP with correct password should succeed
+    otp_res = runner.invoke(
+        app, ["auth", "otp-setup", "otpuser"], input="StrongP@ssw0rd123!\n"
+    )
+    assert otp_res.exit_code == 0
+    assert "Secret (Base32):" in otp_res.output
+    assert "Provisioning URI:" in otp_res.output
+    assert "2FA successfully enabled" in otp_res.output
+
+
+def test_auth_login_with_2fa_cli(tmp_path, monkeypatch):
+    """Test auth login command with 2FA via CLI."""
+    import pyotp
+
+    from cybershield.auth.login import register_user, setup_totp
+    from cybershield.auth.otp import generate_totp_secret
+
+    db_file = tmp_path / "cli_2fa_users.db"
+    monkeypatch.setenv("CYBERSHIELD_DB_PATH", str(db_file))
+
+    # Setup user with 2FA programmatically
+    register_user("2fauser", "StrongP@ssw0rd123!", db_path=db_file)
+    secret = generate_totp_secret()
+    setup_totp("2fauser", "StrongP@ssw0rd123!", secret, db_path=db_file)
+
+    # Login without 2FA code should prompt for it
+    totp = pyotp.TOTP(secret)
+    valid_code = totp.now()
+
+    login_res = runner.invoke(
+        app,
+        ["auth", "login", "2fauser"],
+        input=f"StrongP@ssw0rd123!\n{valid_code}\n",
+    )
+    assert login_res.exit_code == 0
+    assert "Welcome back" in login_res.output
+
+    # Login with wrong 2FA code should fail
+    login_fail_res = runner.invoke(
+        app, ["auth", "login", "2fauser"], input="StrongP@ssw0rd123!\n000000\n"
+    )
+    assert login_fail_res.exit_code == 1
+    assert "Error" in login_fail_res.output

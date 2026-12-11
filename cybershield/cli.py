@@ -6,7 +6,11 @@ from typing import Annotated
 import typer
 
 from cybershield import __version__
-from cybershield.auth.login import login_user, register_user
+from cybershield.auth.login import login_user, register_user, setup_totp
+from cybershield.auth.otp import (
+    generate_totp_secret,
+    get_provisioning_uri,
+)
 from cybershield.caesar import caesar_brute_force, caesar_decrypt, caesar_encrypt
 from cybershield.file_integrity import save_baseline, verify_baseline
 from cybershield.ip_lookup import lookup_ip
@@ -208,10 +212,13 @@ def auth_register(
 def auth_login(
     username: Annotated[str, typer.Argument(help="Username to log in.")],
 ) -> None:
-    """Log in to an existing account securely."""
+    """Log in to an existing account securely (with optional 2FA)."""
     password = typer.prompt("Enter password", hide_input=True)
     try:
-        login_user(username, password)
+        res = login_user(username, password)
+        if isinstance(res, dict) and res.get("status") == "2FA_REQUIRED":
+            totp_code = typer.prompt("Enter 6-digit 2FA code")
+            login_user(username, password, totp_code=totp_code)
         typer.echo(f"\n[Success] Welcome back, {username}!")
     except ValueError as e:
         typer.echo(f"[Error] {e}", err=True)
@@ -219,9 +226,25 @@ def auth_login(
 
 
 @auth_app.command("otp-setup")
-def auth_otp_setup() -> None:
-    """Generate a new TOTP secret for 2FA."""
-    typer.echo("[auth] Generating OTP secret...")
+def auth_otp_setup(
+    username: Annotated[str, typer.Argument(help="Username to enable 2FA for.")],
+) -> None:
+    """Generate a new TOTP secret for 2FA (requires password verification)."""
+    password = typer.prompt("Enter password to confirm setup", hide_input=True)
+    try:
+        secret = generate_totp_secret()
+        provisioning_uri = get_provisioning_uri(username, secret)
+        setup_totp(username, password, secret)
+
+        typer.echo(
+            "\n[Warning] Store your TOTP secret securely! It will not be shown again."
+        )
+        typer.echo(f"  Secret (Base32): {secret}")
+        typer.echo(f"  Provisioning URI: {provisioning_uri}")
+        typer.echo(f"\n[Success] 2FA successfully enabled for '{username}'.")
+    except ValueError as e:
+        typer.echo(f"[Error] {e}", err=True)
+        raise typer.Exit(code=1)
 
 
 @auth_app.command("otp-verify")
