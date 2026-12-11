@@ -176,16 +176,19 @@ def login_user(
     pwd_hash, failed_attempts, lock_until_str, totp_secret, totp_enabled = row
     now = datetime.now(UTC)
 
-    # Check if currently locked out
+    # Check if currently locked out (must happen BEFORE any credential verification)
     if lock_until_str:
         lock_until = datetime.fromisoformat(lock_until_str)
         if now < lock_until:
             remaining = int((lock_until - now).total_seconds() / 60) + 1
             conn.close()
+            # Perform timing-attack-resistant dummy check even when locked
+            bcrypt.checkpw(password.encode("utf-8"), pwd_hash.encode("utf-8"))
             raise ValueError(
                 f"Account is temporarily locked due to repeated failed login attempts. Try again in ~{remaining} minute(s)."
             )
         else:
+            # Lockout period expired, reset counters
             cursor.execute(
                 "UPDATE users SET failed_attempts = 0, lock_until = NULL WHERE username = ?",
                 (username,),
@@ -224,8 +227,27 @@ def login_user(
             conn.close()
             return {"status": "2FA_REQUIRED", "username": username}
         if not verify_totp_code(totp_secret, totp_code):
-            conn.close()
-            raise ValueError("Invalid 2FA verification code.")
+            # Failed TOTP verification counts as a failed login attempt
+            failed_attempts += 1
+            if failed_attempts >= MAX_FAILED_ATTEMPTS:
+                lock_until = now + timedelta(minutes=LOCKOUT_DURATION_MINUTES)
+                cursor.execute(
+                    "UPDATE users SET failed_attempts = ?, lock_until = ? WHERE username = ?",
+                    (failed_attempts, lock_until.isoformat(), username),
+                )
+                conn.commit()
+                conn.close()
+                raise ValueError(
+                    "Account locked due to 5 consecutive failed login attempts. Please try again later."
+                )
+            else:
+                cursor.execute(
+                    "UPDATE users SET failed_attempts = ? WHERE username = ?",
+                    (failed_attempts, username),
+                )
+                conn.commit()
+                conn.close()
+                raise ValueError("Invalid 2FA verification code.")
 
     # Successful login: reset failed attempts
     cursor.execute(
