@@ -149,9 +149,27 @@ cybershield caesar "Mjqqt" --brute
   Shift  2: Khoor
   Shift  3: Jgnnq
   Shift  4: Ifmmp
-  Shift  5: Hello  ← Likely plaintext
+  Shift  5: Hello
   Shift  6: Gdkkn
-  ...
+  Shift  7: Fcjjm
+  Shift  8: Ebiil
+  Shift  9: Dahhk
+  Shift 10: Czggj
+  Shift 11: Byffi
+  Shift 12: Axeeh
+  Shift 13: Zwddg
+  Shift 14: Yvccf
+  Shift 15: Xubbe
+  Shift 16: Wtaad
+  Shift 17: Vszzc
+  Shift 18: Uryyb
+  Shift 19: Tqxxa
+  Shift 20: Spwwz
+  Shift 21: Rovvy
+  Shift 22: Qnuux
+  Shift 23: Pmttw
+  Shift 24: Olssv
+  Shift 25: Nkrru
 ```
 
 ### File Integrity Checker
@@ -168,7 +186,7 @@ cybershield integrity /path/to/directory --baseline baseline.json
 ```
 [file-integrity] Generating baseline for /path/to/directory -> baseline.json...
 
-Baseline saved successfully to baseline.json (42 files recorded).
+Baseline saved successfully to baseline.json (1 files recorded).
 ```
 
 #### Verify against baseline
@@ -182,8 +200,8 @@ cybershield integrity /path/to/directory --baseline baseline.json --verify
 
 ```
 [Integrity Verification Results]
-  Baseline files: 42
-  Current files:  42
+  Baseline files: 1
+  Current files:  1
   Modified:       0
   New:            0
   Deleted:        0
@@ -195,13 +213,11 @@ Status: OK — All files match baseline.
 
 ```
 [Integrity Verification Results]
-  Baseline files: 42
-  Current files:  43
-  Modified:       2
-    - config.ini
-    - app.py
-  New:            1
-    - malicious.exe
+  Baseline files: 1
+  Current files:  1
+  Modified:       1
+    - test.txt
+  New:            0
   Deleted:        0
 
 Status: WARNING — Integrity violations detected!
@@ -229,25 +245,27 @@ cybershield phishing "https://www.google.com"
 **Suspicious URL example:**
 
 ```bash
-cybershield phishing "http://192.168.1.1/login@evil.com"
+cybershield phishing "http://paypal.com@evil.example.xyz/verify"
 ```
 
 ```
+[Notice] Phishing detector performs offline heuristic analysis only.
+
 [Phishing Analysis Results]
-  URL:       http://192.168.1.1/login@evil.com
-  Risk Score: 80/100
+  URL:       http://paypal.com@evil.example.xyz/verify
+  Risk Score: 65/100
   Risk Level: High
   Reasons:
     - URL does not use secure HTTPS protocol.
-    - Host is a raw IP address instead of a domain name.
     - URL contains '@' symbol, which can obscure the true destination.
+    - Domain uses a frequently abused TLD (.xyz).
 ```
 
 ### IP Address Lookup
 
 Query geolocation and network information for public IP addresses.
 
-**⚠️ Privacy Notice**: This feature uses the third-party API service **ipapi.co**. The IP address you look up is sent to their servers. No API key is required, but free tier rate limits apply (typically 1,000 requests/day for non-commercial use). Check their [current terms and limits](https://ipapi.co/terms/).
+**⚠️ Privacy Notice**: This feature uses the third-party API service **ipapi.co**. The IP address you look up is sent to their servers. No API key is required, but free-tier rate limits apply. Check their [current terms and limits](https://ipapi.co/terms/).
 
 ```bash
 cybershield iplookup 8.8.8.8
@@ -292,6 +310,8 @@ set CYBERSHIELD_DB_PATH=C:\secure\location\users.db    # Windows CMD
 - During lockout, all login attempts are rejected, even with correct credentials
 - The failed attempt counter resets after a successful login
 
+**Note**: To limit username enumeration, the lockout error message is only shown for valid usernames. Invalid usernames receive a generic "Invalid username or password" error even after multiple attempts.
+
 #### Register a new user
 
 ```bash
@@ -335,10 +355,8 @@ cybershield auth otp-setup alice
 **Setup steps:**
 
 1. Run the `otp-setup` command and note the secret
-2. Add the secret to your authenticator app (Google Authenticator, Authy, Microsoft Authenticator, etc.) by:
-   - Scanning the QR code (generate from the provisioning URI using an online QR generator, or)
-   - Manually entering the Base32 secret
-3. Store backup codes securely
+2. Add the secret to your authenticator app (Google Authenticator, Authy, Microsoft Authenticator, etc.) by manually entering the Base32 secret
+   - **Do not paste the secret into online tools** (QR generators, etc.) — this exposes your 2FA secret
 
 **⚠️ Security Note**: TOTP secrets are stored **unencrypted** in the local database. Ensure the database file has appropriate file permissions. See [SECURITY.md](SECURITY.md) for details.
 
@@ -452,21 +470,20 @@ Before committing, ensure:
 - [x] GitHub Actions CI
 - [x] Full documentation (README, SECURITY.md)
 - [ ] Additional documentation (CONTRIBUTING.md, CODE_OF_CONDUCT.md)
-- [ ] Increase test coverage to 95%+
-- [ ] Additional tools (hash cracker demo, network scanner, etc.)
 - [ ] v1.0.0 release
 
 ## 🤖 AI-Assisted Development
 
-This project was built by **mujahid313v** as a learning project with assistance from **Claude** (Anthropic's AI assistant). The development process involved:
+This project was built by **mujahid313v** as a learning project using **AI coding agents** (Claude and other models). The development process involved:
 
-- Claude helping write initial implementations and tests
-- The author reviewing every line of code
-- The author testing each feature manually
-- The author making architectural decisions
-- The author reviewing and merging every pull request
+- AI agents writing initial implementations, tests, and documentation
+- AI agents opening pull requests for each feature
+- The author directing the work and making architectural decisions
+- The author testing each feature manually in real environments
+- The author reviewing and approving every line of code before merging
+- The author merging all pull requests
 
-**All code has been human-reviewed, tested, and approved.** Claude served as a learning aid and coding assistant, not an autonomous developer. This approach allowed rapid iteration while maintaining code quality and security best practices.
+**All code has been human-reviewed, tested, and approved.** AI agents served as automated coding assistants that accelerated development while the author maintained full control over code quality, security practices, and project direction.
 
 ## 📚 What I Learned
 
@@ -489,7 +506,7 @@ Some topics covered in this project:
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-**Copyright (c) 2024 mujahid313v**
+**Copyright (c) 2026 mujahid313v**
 
 ## 🔒 Security
 
