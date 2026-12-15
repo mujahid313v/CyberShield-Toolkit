@@ -310,7 +310,7 @@ set CYBERSHIELD_DB_PATH=C:\secure\location\users.db    # Windows CMD
 - During lockout, all login attempts are rejected, even with correct credentials
 - The failed attempt counter resets after a successful login
 
-**Note**: To limit username enumeration, the lockout error message is only shown for valid usernames. Invalid usernames receive a generic "Invalid username or password" error even after multiple attempts.
+**Limitation**: A locked account shows a lockout message, while unknown usernames always show the generic "Invalid username or password" error. This means an attacker can determine that a username exists once it becomes locked.
 
 #### Register a new user
 
@@ -480,10 +480,9 @@ This project was built by **mujahid313v** as a learning project using **AI codin
 - AI agents opening pull requests for each feature
 - The author directing the work and making architectural decisions
 - The author testing each feature manually in real environments
-- The author reviewing and approving every line of code before merging
-- The author merging all pull requests
+- The author reviewing pull requests and merging them
 
-**All code has been human-reviewed, tested, and approved.** AI agents served as automated coding assistants that accelerated development while the author maintained full control over code quality, security practices, and project direction.
+AI agents served as automated coding assistants that accelerated development while the author maintained full control over code quality, security practices, and project direction.
 
 ## 📚 What I Learned
 
