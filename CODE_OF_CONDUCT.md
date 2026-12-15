@@ -59,7 +59,7 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported by opening an issue on the [GitHub Issues page](https://github.com/mujahid313v/CyberShield-Toolkit/issues).
+reported by contacting the maintainer through the [GitHub profile](https://github.com/mujahid313v).
 
 All complaints will be reviewed and investigated promptly and fairly.
 

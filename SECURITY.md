@@ -25,17 +25,14 @@ If you discover a security vulnerability in CyberShield-Toolkit, please report i
 
 ### Alternative Reporting Methods
 
-- **DO NOT** open a public GitHub issue for security vulnerabilities
-- Contact the maintainer via GitHub's private messaging or email if Security Advisories are unavailable
+If GitHub Security Advisories are unavailable, contact the maintainer through the [GitHub profile](https://github.com/mujahid313v).
 
 ### What to Expect
 
-- **Acknowledgment**: We will acknowledge receipt within 48 hours
-- **Timeline**: Security fixes are prioritized and typically released within 7-14 days for critical issues
+This is a solo learning project; reports are handled on a best-effort basis.
+
 - **Credit**: You will be credited in the security advisory and changelog (unless you prefer to remain anonymous)
 - **Disclosure**: Please allow reasonable time for a fix before public disclosure
-
-We take security seriously and will respond to all legitimate vulnerability reports promptly.
 
 ## Security Considerations
 

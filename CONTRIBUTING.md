@@ -4,7 +4,7 @@ Thank you for your interest in contributing to CyberShield-Toolkit! This documen
 
 ## Code of Conduct
 
-This project adheres to a [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior via GitHub issues.
+This project adheres to a [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior by contacting the maintainer through the [GitHub profile](https://github.com/mujahid313v).
 
 ## Getting Started
 
@@ -49,15 +49,15 @@ This installs the package in editable mode with all development dependencies (py
 
 Use descriptive branch names with the following prefixes:
 
-- `feature/` - New features (e.g., `feature/15-hash-analyzer`)
-- `fix/` - Bug fixes (e.g., `fix/password-validation-edge-case`)
-- `docs/` - Documentation updates (e.g., `docs/api-reference`)
-- `test/` - Test additions or fixes (e.g., `test/increase-coverage`)
-- `refactor/` - Code refactoring (e.g., `refactor/auth-module`)
+- `feature/` - New features (e.g., `feature/example-feature`)
+- `fix/` - Bug fixes (e.g., `fix/validation-bug`)
+- `docs/` - Documentation updates (e.g., `docs/update-readme`)
+- `test/` - Test additions or fixes (e.g., `test/add-coverage`)
+- `refactor/` - Code refactoring (e.g., `refactor/cleanup-auth`)
 
 **Example**:
 ```bash
-git checkout -b feature/16-port-scanner
+git checkout -b feature/new-module
 ```
 
 ### Commit Messages
@@ -84,7 +84,7 @@ Follow the [Conventional Commits](https://www.conventionalcommits.org/) specific
 **Examples**:
 
 ```bash
-feat: add password generator module with entropy calculation
+feat: add new security module with validation checks
 
 fix: handle edge case in caesar cipher with non-ASCII characters
 
@@ -143,7 +143,7 @@ Before pushing your changes:
 - [ ] All tests pass (`pytest`)
 - [ ] No linting errors (`ruff check .`)
 - [ ] Code is formatted (`black .`)
-- [ ] New features have tests (aim for 90%+ coverage)
+- [ ] New features have tests (aim for good test coverage)
 - [ ] Documentation is updated (README, docstrings, SECURITY.md if applicable)
 - [ ] Commit messages follow Conventional Commits format
 - [ ] No secrets or sensitive data in code
@@ -186,12 +186,6 @@ Closes #<issue_number>
 - Push additional commits to the same branch (do not force-push)
 - Ensure CI checks pass on GitHub Actions
 
-### 4. Merge
-
-Once approved and CI passes:
-- Maintainer will merge your PR
-- Your contribution will be credited in the commit history
-
 ## Development Guidelines
 
 ### Writing Tests
@@ -204,7 +198,10 @@ Once approved and CI passes:
 **Example**:
 
 ```python
-def test_password_checker_strong_password(tmp_path: Path):
+from cybershield.password_checker import check_password_strength
+
+
+def test_password_checker_strong_password():
     """Test that strong passwords receive high scores."""
     result = check_password_strength("MyStr0ng!P@ssw0rd#2024")
     assert result["score"] >= 70
@@ -258,8 +255,7 @@ CyberShield-Toolkit/
 
 Before starting work on a new feature:
 - Open an issue describing the feature
-- Discuss the approach with maintainers
-- Wait for approval before beginning implementation
+- Discuss the approach with the community
 
 ### 2. Implementation Steps
 
@@ -273,14 +269,14 @@ Before starting work on a new feature:
 ### 3. Feature Requirements
 
 - **CLI Integration**: All features must be accessible via the `cybershield` command
-- **Testing**: Minimum 90% coverage for new code
+- **Testing**: Aim for good test coverage
 - **Documentation**: README examples with real output
 - **Error Handling**: Graceful error messages, no stack traces for user errors
 - **Educational Value**: Clear warnings for demonstration-only tools
 
 ## Questions or Need Help?
 
-- **Questions about contributing**: Open a GitHub Discussion or issue
+- **Questions about contributing**: Open a GitHub issue
 - **Security concerns**: See [SECURITY.md](SECURITY.md)
 - **Bugs**: Open an issue with steps to reproduce
 
@@ -288,7 +284,6 @@ Before starting work on a new feature:
 
 Contributors are credited in:
 - Git commit history
-- Pull request acknowledgments
 - Security advisories (for vulnerability reports)
 
 Thank you for contributing to CyberShield-Toolkit! 🛡️
