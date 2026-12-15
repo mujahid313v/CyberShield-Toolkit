@@ -11,14 +11,28 @@ This project is currently in active development (pre-v1.0.0). Security updates a
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in CyberShield-Toolkit, please report it by:
+If you discover a security vulnerability in CyberShield-Toolkit, please report it responsibly:
 
-1. **DO NOT** open a public GitHub issue
-2. Email the maintainer or use GitHub's private vulnerability reporting feature
-3. Include detailed steps to reproduce the vulnerability
-4. Allow reasonable time for a fix before public disclosure
+### Private Disclosure via GitHub Security Advisories (Recommended)
 
-We take security seriously and will respond to legitimate reports promptly.
+1. Navigate to the [Security Advisories page](https://github.com/mujahid313v/CyberShield-Toolkit/security/advisories)
+2. Click "Report a vulnerability"
+3. Fill out the advisory form with:
+   - Detailed description of the vulnerability
+   - Steps to reproduce
+   - Potential impact
+   - Suggested fix (if available)
+
+### Alternative Reporting Methods
+
+If GitHub Security Advisories are unavailable, contact the maintainer through the [GitHub profile](https://github.com/mujahid313v).
+
+### What to Expect
+
+This is a solo learning project; reports are handled on a best-effort basis.
+
+- **Credit**: You will be credited in the security advisory and changelog (unless you prefer to remain anonymous)
+- **Disclosure**: Please allow reasonable time for a fix before public disclosure
 
 ## Security Considerations
 
@@ -75,7 +89,7 @@ Key security-critical dependencies:
 2. **2FA Setup**: 
    - Store your TOTP secret securely (e.g., password manager)
    - Use a dedicated authenticator app (Google Authenticator, Authy, etc.)
-   - Keep backup codes in a safe location
+   - **Do not paste secrets into online tools** (QR generators, etc.) — this exposes your 2FA secret
 
 3. **System Security**:
    - Keep your operating system and Python environment updated
@@ -89,13 +103,18 @@ Key security-critical dependencies:
 
 ## Known Limitations
 
-- TOTP secrets are stored unencrypted in the local database
-- No protection against physical access to the system
-- No encryption-at-rest for the SQLite database
-- Local-only authentication (no network/server component)
-- Account lockout can be bypassed by directly modifying the database file (requires file system access)
+- **TOTP Secrets**: Stored unencrypted in the local SQLite database — anyone with file system access can extract them
+- **Username Enumeration**: Locked accounts reveal different error messages than unknown usernames, allowing an attacker to confirm a username exists once it becomes locked
+- **Physical Access**: No protection against someone with physical access to the system or database file
+- **No Encryption-at-Rest**: SQLite database is stored in plaintext
+- **Local-Only**: Authentication has no network/server component
+- **Database Modification**: Account lockout can be bypassed by directly editing the database file (requires file system access)
 
 ## Changelog of Security Fixes
+
+### 2026-12-15
+- **Extended**: Added detailed vulnerability reporting via GitHub Security Advisories
+- **Documented**: Username enumeration limitation through lockout message differences
 
 ### 2026-12-11
 - **Fixed**: TOTP verification failures now correctly increment the failed attempt counter and trigger account lockout after 5 failures, preventing brute-force attacks on 2FA codes

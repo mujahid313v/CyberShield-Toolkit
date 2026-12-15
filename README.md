@@ -469,7 +469,7 @@ Before committing, ensure:
 - [x] Comprehensive test suite (94% coverage)
 - [x] GitHub Actions CI
 - [x] Full documentation (README, SECURITY.md)
-- [ ] Additional documentation (CONTRIBUTING.md, CODE_OF_CONDUCT.md)
+- [x] Additional documentation (CONTRIBUTING.md, CODE_OF_CONDUCT.md)
 - [ ] v1.0.0 release
 
 ## 🤖 AI-Assisted Development
@@ -482,7 +482,7 @@ This project was built by **mujahid313v** as a learning project using **AI codin
 - The author testing each feature manually in real environments
 - The author reviewing pull requests and merging them
 
-AI agents served as automated coding assistants that accelerated development while the author maintained full control over code quality, security practices, and project direction.
+The author directed the project and tested and merged each change.
 
 ## 📚 What I Learned
 
@@ -510,6 +510,12 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🔒 Security
 
 For security disclosures and detailed security information, see [SECURITY.md](SECURITY.md).
+
+## 🤝 Contributing
+
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
+
+This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you agree to uphold this code.
 
 ## 🙏 Acknowledgments
 
