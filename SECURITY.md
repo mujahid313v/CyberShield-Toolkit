@@ -44,7 +44,7 @@ This is a solo learning project; reports are handled on a best-effort basis.
   - **Environment Variable**: You can set `CYBERSHIELD_DB_PATH` to store the database in a custom location
   - **Future Enhancement**: Full encryption-at-rest for TOTP secrets would require additional key management infrastructure
 - **Account Lockout**: After 5 consecutive failed login attempts (password or 2FA code), accounts are temporarily locked for 5 minutes to prevent brute-force attacks
-- **Timing Attacks**: Password verification uses bcrypt's constant-time comparison. Failed username lookups perform a dummy bcrypt operation to prevent username enumeration via timing analysis.
+- **Timing Attacks**: Password verification uses bcrypt's constant-time comparison. Failed username lookups perform a dummy bcrypt operation to reduce timing differences between unknown and known usernames.
 
 ### Database Security
 

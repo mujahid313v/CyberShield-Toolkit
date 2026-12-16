@@ -255,7 +255,7 @@ CyberShield-Toolkit/
 
 Before starting work on a new feature:
 - Open an issue describing the feature
-- Discuss the approach with the community
+- Open an issue first; the maintainer will review it when available
 
 ### 2. Implementation Steps
 

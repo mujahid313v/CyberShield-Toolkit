@@ -36,6 +36,9 @@ include = ["cybershield*"]
 testpaths = ["tests"]
 addopts = "-v --tb=short --cov=cybershield --cov-report=term-missing --cov-report=xml"
 
+[tool.coverage.report]
+fail_under = 80
+
 [tool.ruff]
 target-version = "py311"
 line-length = 88

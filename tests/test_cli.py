@@ -197,3 +197,70 @@ def test_auth_login_with_2fa_cli(tmp_path, monkeypatch):
     )
     assert login_fail_res.exit_code == 1
     assert "Error" in login_fail_res.output
+
+
+def test_password_cli_prompt():
+    result = runner.invoke(app, ["password"], input="PromptP@ssw0rd123!\n")
+    assert result.exit_code == 0
+    assert "Password Strength Analysis" in result.output
+    assert "PromptP@ssw0rd123!" not in result.output
+
+
+def test_integrity_cli_missing_path(tmp_path: Path):
+    missing = tmp_path / "missing"
+    result = runner.invoke(app, ["integrity", str(missing)])
+    assert result.exit_code == 1
+    assert "Path not found" in result.output
+
+
+def test_integrity_cli_missing_baseline(tmp_path: Path):
+    target = tmp_path / "target.txt"
+    target.write_text("content", encoding="utf-8")
+    result = runner.invoke(
+        app,
+        [
+            "integrity",
+            str(target),
+            "--baseline",
+            str(tmp_path / "missing.json"),
+            "--verify",
+        ],
+    )
+    assert result.exit_code == 1
+    assert "Baseline file not found" in result.output
+
+
+@patch("cybershield.cli.lookup_ip", side_effect=ValueError("invalid IP"))
+def test_iplookup_cli_error(mock_lookup):
+    result = runner.invoke(app, ["iplookup", "192.168.1.1"])
+    assert result.exit_code == 1
+    assert "[Error] invalid IP" in result.output
+    mock_lookup.assert_called_once_with("192.168.1.1")
+
+
+def test_auth_register_error(tmp_path, monkeypatch):
+    monkeypatch.setenv("CYBERSHIELD_DB_PATH", str(tmp_path / "users.db"))
+    result = runner.invoke(
+        app,
+        ["auth", "register", "bad"],
+        input="weak\nweak\n",
+    )
+    assert result.exit_code == 1
+    assert "Password is too weak" in result.output
+
+
+def test_auth_login_error(tmp_path, monkeypatch):
+    monkeypatch.setenv("CYBERSHIELD_DB_PATH", str(tmp_path / "users.db"))
+    result = runner.invoke(
+        app,
+        ["auth", "login", "nobody"],
+        input="SomeStrongP@ssw0rd!\n",
+    )
+    assert result.exit_code == 1
+    assert "Invalid username or password" in result.output
+
+
+def test_auth_otp_verify_cli():
+    result = runner.invoke(app, ["auth", "otp-verify", "123456"])
+    assert result.exit_code == 0
+    assert "[auth] Verifying OTP: 123456" in result.output
