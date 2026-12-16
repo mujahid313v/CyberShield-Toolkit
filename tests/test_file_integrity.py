@@ -150,3 +150,49 @@ def test_scan_permission_error_dir(mock_hash, tmp_path: Path):
     f.write_text("a", encoding="utf-8")
     res = scan_path(d)
     assert res == {}
+
+
+def test_scan_file_permission_error(tmp_path: Path):
+    target = tmp_path / "blocked.txt"
+    target.write_text("blocked", encoding="utf-8")
+    with patch(
+        "cybershield.file_integrity.hash_file",
+        side_effect=PermissionError("Permission denied"),
+    ):
+        assert scan_path(target) == {}
+
+
+def test_scan_baseline_file_is_excluded(tmp_path: Path):
+    target = tmp_path / "project"
+    target.mkdir()
+    (target / "data.txt").write_text("data", encoding="utf-8")
+    baseline = tmp_path / "nested" / "baseline.json"
+    save_baseline(target, baseline)
+    assert baseline.exists()
+    assert "data.txt" in scan_path(target, baseline_file=baseline)
+
+
+def test_save_baseline_creates_parent_directory(tmp_path: Path):
+    target = tmp_path / "project"
+    target.mkdir()
+    (target / "data.txt").write_text("data", encoding="utf-8")
+    output = tmp_path / "nested" / "baseline.json"
+    data = save_baseline(target, output)
+    assert output.exists()
+    assert list(data) == ["data.txt"]
+
+
+def test_verify_baseline_reports_sorted_changes(tmp_path: Path):
+    target = tmp_path / "project"
+    target.mkdir()
+    (target / "b.txt").write_text("b", encoding="utf-8")
+    (target / "a.txt").write_text("a", encoding="utf-8")
+    baseline = tmp_path / "baseline.json"
+    save_baseline(target, baseline)
+    (target / "a.txt").write_text("changed", encoding="utf-8")
+    (target / "c.txt").write_text("new", encoding="utf-8")
+    (target / "b.txt").unlink()
+    result = verify_baseline(target, baseline)
+    assert result["modified"] == ["a.txt"]
+    assert result["new"] == ["c.txt"]
+    assert result["deleted"] == ["b.txt"]
