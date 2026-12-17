@@ -474,30 +474,53 @@ Before committing, ensure:
 
 ## 🤖 AI-Assisted Development
 
-This project was built by **mujahid313v** as a learning project using **AI coding agents** (Claude and other models). The development process involved:
+Built by mujahid313v as a learning project using AI coding agents
+(Claude and other models), which wrote code, tests and docs and opened
+pull requests. The author directed the work, tested features manually,
+reviewed pull requests and merged them.
 
-- AI agents writing initial implementations, tests, and documentation
-- AI agents opening pull requests for each feature
-- The author directing the work and making architectural decisions
-- The author testing each feature manually in real environments
-- The author reviewing pull requests and merging them
+## What It Does
 
-The author directed the project and tested and merged each change.
+CyberShield-Toolkit is a Python command-line tool (`cybershield <command>`)
+that bundles seven small defensive security tools for learning and
+personal use:
+
+| Command | What it does |
+|---|---|
+| `password` | Scores a password from 0 to 100 and suggests improvements. Uses a hidden prompt, so the password is never shown. |
+| `caesar` | Encrypts, decrypts and brute-forces a Caesar cipher. For learning only: it is easy to break. |
+| `integrity` | Saves SHA-256 hashes of a folder as a baseline, then reports modified, new and deleted files. |
+| `phishing` | Checks a URL's text offline for warning signs (no HTTPS, `@`, IP host, odd TLD, very long URL, punycode) and gives a risk level. |
+| `iplookup` | Shows country, city, organization and timezone for a public IP using ipapi.co (needs internet). |
+| `auth register` / `auth login` | Local accounts with bcrypt-hashed passwords, SQLite storage and a 5-minute lockout after 5 failed attempts. |
+| `auth otp-setup` | Adds optional TOTP two-factor authentication (Google Authenticator and similar apps). |
 
 ## 📚 What I Learned
 
-> **[This section is left for the author to fill in with personal reflections]**
+I built this project with AI coding agents, so most of my learning came from
+testing and reviewing their work rather than typing every line myself.
 
-Some topics covered in this project:
+- **Hashing is not encryption.** Passwords are hashed with bcrypt and cannot
+  be reversed, while the Caesar cipher can be broken with just 25 guesses.
+- **Testing finds real bugs.** The 2FA code first worked, but when I tried
+  5 wrong codes by hand, the account did not lock. I reported it and it was
+  fixed. Passing tests are not the same as secure code.
+- **Small details leak information.** Different error messages for locked and
+  unknown users can reveal which usernames exist, so I documented it as a
+  known limitation.
+- **Git workflow.** I worked with issues, branches, pull requests, CI checks
+  and a tagged release.
+
+Topics covered in this project:
 
 - Secure password storage with bcrypt
 - TOTP-based two-factor authentication (RFC 6238)
 - SQL injection prevention via parameterized queries
-- Timing attack mitigation in authentication
+- Basic timing-difference reduction in login
 - Account lockout mechanisms
 - Cryptographic hashing (SHA-256 for files, bcrypt for passwords)
 - Python CLI development with Typer
-- Test-driven development with pytest
+- Writing and running tests with pytest
 - CI/CD with GitHub Actions
 - Security documentation and responsible disclosure
 
