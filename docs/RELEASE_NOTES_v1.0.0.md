@@ -46,4 +46,4 @@ The test suite reports 94 passed, 1 skipped, and 95.95% total coverage.
 
 Use this project only for defensive, educational, and authorized purposes. Do
 not use it to access systems without permission or to circumvent security
-controls. See [SECURITY.md](../SECURITY.md) for the full security policy.
+controls. See [SECURITY.md](https://github.com/mujahid313v/CyberShield-Toolkit/blob/main/SECURITY.md) for the full security policy.
