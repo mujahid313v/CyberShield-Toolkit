@@ -428,7 +428,7 @@ pytest -v
 pytest --cov=cybershield --cov-report=html
 ```
 
-**Current test coverage**: 94% (83 tests passing)
+**Current test coverage**: 95.95% (94 tests passed, 1 skipped)
 
 ## 🔧 Development
 
@@ -466,11 +466,11 @@ Before committing, ensure:
 - [x] Secure authentication (bcrypt + SQLite)
 - [x] Account lockout protection
 - [x] TOTP-based 2FA
-- [x] Comprehensive test suite (94% coverage)
+- [x] Comprehensive test suite (95.95% coverage)
 - [x] GitHub Actions CI
 - [x] Full documentation (README, SECURITY.md)
 - [x] Additional documentation (CONTRIBUTING.md, CODE_OF_CONDUCT.md)
-- [ ] v1.0.0 release
+- [x] v1.0.0 release
 
 ## 🤖 AI-Assisted Development
 
